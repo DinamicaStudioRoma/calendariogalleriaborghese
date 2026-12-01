@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Calendario Galleria Borghese</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+<style>
+/* Layout: testata del sito, poi calendario mensile a sinistra (blocco magenta, sticky) e giornata selezionata a destra; su mobile si impilano. */
+:root{
+  --bg:#ffffff; --fg:#1c1418; --muted:#6d5b64; --line:#ecdde4; --tint:#fbf0f6;
+  --accent:#cc0057; --accent-ink:#ffffff; --pill:#f8dbe8; --pill-fg:#8c003d;
+  --cal-bg:#cc0057; --cal-fg:#ffffff; --cal-dim:rgba(255,255,255,.45); --cal-line:rgba(255,255,255,.28);
+  --note:#fff6c9; --note-fg:#3b3200; --ok:#1f7a4d; --warn:#a85a00; --no:#9a1b1b;
+  --ph1:#e05b94; --ph2:#7d0838;
+  --f-sans:"Roboto",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --radius:4px; --wrap:1240px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#140c10; --fg:#f5eaef; --muted:#b9a2ad; --line:#3a2731; --tint:#1e1218;
+  --accent:#ff5a9b; --accent-ink:#22000f; --pill:#4a1631; --pill-fg:#ffbcd7;
+  --cal-bg:#56092f; --cal-fg:#ffffff; --cal-dim:rgba(255,255,255,.42); --cal-line:rgba(255,255,255,.22);
+  --note:#3a3210; --note-fg:#f6ebb5; --ok:#6fd3a0; --warn:#ffb25e; --no:#ff8b8b;
+  --ph1:#a3285e; --ph2:#3d0420; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#140c10; --fg:#f5eaef; --muted:#b9a2ad; --line:#3a2731; --tint:#1e1218;
+  --accent:#ff5a9b; --accent-ink:#22000f; --pill:#4a1631; --pill-fg:#ffbcd7;
+  --cal-bg:#56092f; --cal-fg:#ffffff; --cal-dim:rgba(255,255,255,.42); --cal-line:rgba(255,255,255,.22);
+  --note:#3a3210; --note-fg:#f6ebb5; --ok:#6fd3a0; --warn:#ffb25e; --no:#ff8b8b;
+  --ph1:#a3285e; --ph2:#3d0420; color-scheme:dark }
+
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-sans);font-size:16px;line-height:1.5;font-weight:400}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-weight:300;text-wrap:balance;margin:0;line-height:1.15}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--muted)}
+.tnum{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* prototipo */
+.protobar{background:var(--note);color:var(--note-fg);font-size:.8125rem}
+.protobar .wrap{padding-block:6px;display:flex;gap:8px 16px;flex-wrap:wrap}
+
+/* testata */
+.site-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.head-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px 8px}
+.brand{font-weight:500;letter-spacing:.2em;font-size:.95rem;color:var(--accent);text-decoration:none;white-space:nowrap}
+.head-tools{display:flex;align-items:center;gap:6px 18px;font-size:.875rem}
+.head-tools a{text-decoration:none}
+.head-tools .tool{display:none}
+.head-tools .tool[aria-current]{color:var(--accent);font-weight:500}
+.btn-tickets{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:7px 16px;font-weight:500}
+.mainnav{overflow-x:auto;scrollbar-width:none}
+.mainnav ul{list-style:none;margin:0;padding:0 0 0;display:flex;gap:26px;white-space:nowrap}
+.mainnav a{display:block;padding:6px 0 10px;text-decoration:none;font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;font-weight:500;border-bottom:2px solid transparent}
+.mainnav a[aria-current]{color:var(--accent);border-color:var(--accent)}
+@media (min-width:900px){.head-tools .tool{display:inline}}
+
+/* intestazione pagina */
+.page-intro{padding-block:22px 14px;display:grid;gap:10px}
+.crumbs{font-size:.8125rem;color:var(--muted)}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.page-intro h1{font-size:clamp(2.4rem,5vw,3.4rem);letter-spacing:-.01em}
+.counter{margin:0;color:var(--muted);font-size:1.0625rem}
+.counter b{color:var(--accent);font-weight:500}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--accent);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 18px;cursor:pointer;font-size:.9375rem;color:var(--accent)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.ghost{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.875rem}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+.filters{display:flex;align-items:center;gap:10px;padding-bottom:18px}
+.filters .lbl{font-size:.875rem;color:var(--muted);flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;min-width:0}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px 6px 10px;cursor:pointer;font-size:.875rem;white-space:nowrap}
+.chip::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;opacity:.7;flex:none}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--pill);color:var(--pill-fg)}
+.chip[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent);opacity:1;box-shadow:inset 0 0 0 2px var(--pill)}
+.chip .n{font-size:.75rem;color:var(--muted)}
+.chip.mostre{border-style:dashed}
+.chip.reset{padding-left:14px}
+.chip.reset::before{display:none}
+.chip-sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+
+/* layout principale */
+.layout{display:grid;gap:0;padding-bottom:56px}
+@media (min-width:900px){.layout{grid-template-columns:minmax(340px,420px) minmax(0,1fr);gap:48px;align-items:start}}
+.cal-col{min-width:0}
+@media (min-width:900px){.cal-col{position:sticky;top:calc(env(safe-area-inset-top,0px) + 108px)}}
+
+/* calendario */
+.cal{background:var(--cal-bg);color:var(--cal-fg);padding:18px 16px 16px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+@media (min-width:900px){.cal{margin-inline:0;border-radius:var(--radius);padding:20px 20px 18px}}
+.cal-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--cal-line)}
+.cal-head h2{font-size:1.125rem;font-weight:500}
+.cal-nav{background:transparent;border:0;color:var(--cal-fg);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.25rem;line-height:1}
+.cal-nav:hover{background:rgba(255,255,255,.14)}
+.cal-nav:focus-visible,.day:focus-visible{outline-color:#fff}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;padding-top:8px}
+.dow{text-align:center;font-size:.75rem;padding:6px 0 8px;opacity:.85;border-bottom:1px solid var(--cal-line);margin-bottom:6px}
+.day{position:relative;background:transparent;border:0;color:var(--cal-fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 6px;min-height:58px}
+.day .num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1rem;font-variant-numeric:tabular-nums}
+.day:hover .num{background:rgba(255,255,255,.16)}
+.day.out{color:var(--cal-dim)}
+.day.today .num{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8)}
+.day[aria-pressed="true"] .num{background:#fff;color:#b0004b;font-weight:500;box-shadow:none}
+.dots{display:flex;gap:3px;height:5px}
+.dots i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.day[aria-pressed="true"] .dots i{background:#fff}
+.bars{position:absolute;left:0;right:0;bottom:0;display:grid;gap:2px}
+.bars i{display:block;height:2px;background:#fff}
+.bars i.s2{background:repeating-linear-gradient(90deg,#fff 0 4px,transparent 4px 7px)}
+.bars i.s3{opacity:.55}
+.bars i.none{background:transparent}
+.bars i.start{margin-left:20%}
+.bars i.end{margin-right:20%}
+.legend{display:grid;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--cal-line);font-size:.8125rem}
+.legend div{display:flex;align-items:center;gap:10px}
+.legend .k-dot{width:6px;height:6px;border-radius:50%;background:#fff;margin-inline:7px}
+.legend .k-bar{width:20px;height:2px;background:#fff;flex:none}
+.legend .k-bar.s2{background:repeating-linear-gradient(90deg,#fff 0 4px,transparent 4px 7px)}
+.legend .k-bar.s3{opacity:.55}
+.cal-toggle{display:none}
+@media (max-width:899px){
+  .site-head{position:static}
+  .mainnav ul{gap:20px}
+  .page-intro{padding-block:16px 10px}
+  .page-intro h1{font-size:2.25rem}
+  .counter{font-size:.9375rem}
+  .controls{padding-bottom:10px}
+  .filters{padding-bottom:12px}
+  .filters .lbl{display:none}
+  .cal-col{position:sticky;top:env(safe-area-inset-top,0px);z-index:4}
+  .cal{padding:10px 12px 8px}
+  .cal-head{padding-bottom:6px}
+  .cal-head h2{font-size:1rem}
+  .cal-nav{width:36px;height:36px}
+  .day{min-height:50px;padding:2px 0 4px}
+  .day .num{width:34px;height:34px;font-size:.9375rem}
+  .dow{padding:4px 0 6px;margin-bottom:4px}
+  .cal-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:4px;padding:6px 0 2px;background:transparent;border:0;border-top:1px solid var(--cal-line);color:var(--cal-fg);font-size:.8125rem;cursor:pointer}
+  .cal.collapsed .day.ow{display:none}
+  .cal.collapsed .legend{display:none}
+  .cal-col.collapsed .cal-after{display:none}
+  .cal-col:not(.collapsed){position:static}
+  .daypanel{padding-top:20px}
+  .day-head{scroll-margin-top:150px}
+  .day-head h2{font-size:1.75rem}
+  .ev{padding:16px 0}
+  .ev-body h3{font-size:1.3125rem}
+  .exrow{padding-inline:12px}
+  .share code{font-size:.75rem}
+}
+.cal-after{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font-size:.875rem}
+.cal-after a{color:var(--accent);text-decoration:none;font-weight:500}
+
+/* giornata */
+.daypanel{min-width:0;padding-top:28px}
+@media (min-width:900px){.daypanel{padding-top:0}}
+.day-head{display:grid;gap:6px;padding-bottom:18px;border-bottom:1px solid var(--line);scroll-margin-top:120px}
+.day-head h2{font-size:clamp(1.9rem,3.4vw,2.5rem);color:var(--accent)}
+.day-head h2 span{display:block;font-size:1rem;color:var(--muted);font-weight:400;margin-top:4px}
+.day-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:.9375rem}
+.status{display:inline-flex;align-items:center;gap:8px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.status.closed::before{background:var(--muted)}
+.status.special::before{background:var(--accent)}
+.daystep{display:flex;gap:8px;margin-left:auto}
+.daystep button{border:1px solid var(--line);background:var(--bg);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:1.1rem}
+.daystep button:hover{border-color:var(--accent);color:var(--accent)}
+
+.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:26px 0 10px;border-bottom:1px solid var(--line)}
+.section-title .eyebrow{color:var(--fg)}
+.section-title small{color:var(--muted);font-size:.8125rem}
+
+.ev{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 16px;padding:20px 0;border-bottom:1px solid var(--line)}
+@media (min-width:640px){.ev{grid-template-columns:72px minmax(0,1fr) 168px}}
+.ev-time{font-size:1.125rem;font-weight:500;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.2}
+.ev-time small{display:block;font-size:.75rem;color:var(--muted);font-weight:400;margin-top:2px}
+.ev-body{display:grid;gap:6px;min-width:0;justify-items:start;align-content:start}
+.ev-body h3{font-size:1.5rem}
+.ev-body h3 a{text-decoration:none}
+.ev-body h3 a:hover{color:var(--accent)}
+.ev-sub{color:var(--muted);margin:0;font-size:1rem}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.875rem;margin:4px 0 0;padding:0;list-style:none}
+.meta li{color:var(--fg)}
+.meta li + li::before{content:"";}
+.more{color:var(--accent);font-weight:500;text-decoration:none;font-size:.9375rem;margin-top:4px}
+.more:hover{text-decoration:underline}
+.ev .ph{display:none}
+@media (min-width:640px){.ev .ph{display:block;aspect-ratio:4/3;align-self:start}}
+
+.pill{display:inline-block;background:var(--pill);color:var(--pill-fg);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:500;letter-spacing:.02em}
+.book{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:500}
+.book::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.book.open{color:var(--ok)} .book.last{color:var(--warn)} .book.full{color:var(--no)} .book.free{color:var(--muted)}
+
+.ph{position:relative;border-radius:2px;overflow:hidden;background:linear-gradient(160deg,var(--ph1),var(--ph2));max-width:100%}
+.ph::after{content:"";position:absolute;left:24%;right:24%;top:16%;bottom:-2px;border:1px solid rgba(255,255,255,.55);border-bottom:0;border-radius:999px 999px 0 0}
+.ph.t2{background:linear-gradient(200deg,#f0a8c6,#b0004b)}
+.ph.t3{background:linear-gradient(170deg,#5c0a2c,#c3135d)}
+.ph.t4{background:repeating-linear-gradient(0deg,#f3e3a8 0 6px,#2c2412 6px 9px)}
+.ph.t4::after{border-color:rgba(44,36,18,.5)}
+.ph.has-img::after{display:none}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill.tbc{background:var(--note);color:var(--note-fg)}
+.pill.soft{background:transparent;color:var(--muted);padding-left:2px}
+.pill-ex{background:var(--accent);color:var(--accent-ink)}
+.exrow{background:var(--tint);padding-inline:14px;border-bottom:1px solid var(--bg);margin-top:0}
+.exrow .ev-time{font-size:.9375rem;line-height:1.25}
+.exrow .ev-body h3{font-size:1.25rem}
+@media (min-width:640px){.exrow{grid-template-columns:72px minmax(0,1fr) 120px}}
+.lex{font-size:.8125rem;color:var(--muted);margin:0}
+.lex b{font-weight:500;color:var(--accent)}
+.daily{display:grid;gap:8px;padding:16px 0;border-bottom:1px solid var(--line);font-size:.9375rem}
+.daily div{display:flex;flex-wrap:wrap;gap:4px 14px}
+.daily b{font-weight:500;min-width:96px}
+.daily p{margin:0;color:var(--muted);font-size:.875rem}
+.ex a{color:var(--accent);text-decoration:none;font-weight:500}
+
+.empty{padding:22px 0;border-bottom:1px solid var(--line);display:grid;gap:12px;justify-items:start}
+.empty p{margin:0;color:var(--muted)}
+.next-btn{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--tint);padding:12px 16px;border-radius:var(--radius);cursor:pointer;max-width:100%}
+.next-btn:hover{border-color:var(--accent)}
+.next-btn span{font-size:.8125rem;color:var(--muted)}
+.next-btn b{font-weight:500;color:var(--accent)}
+
+.ex{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:18px;background:var(--tint);margin-top:14px;border-radius:2px}
+@media (min-width:640px){.ex{grid-template-columns:140px minmax(0,1fr)}}
+.ex .ph{aspect-ratio:3/4}
+.ex h3{font-size:1.375rem}
+.ex-body{display:grid;gap:6px;justify-items:start;align-content:start;min-width:0}
+.ex p{margin:0;font-size:.9375rem;color:var(--muted)}
+.ex .dates{color:var(--fg);font-size:.875rem}
+
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:24px;font-size:.875rem;color:var(--muted)}
+.share code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8125rem;background:var(--tint);padding:3px 8px;border-radius:3px;color:var(--fg);overflow-wrap:anywhere}
+
+/* elenco */
+.listview{padding-bottom:56px}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 12px;border-bottom:2px solid var(--accent)}
+.list-head h2{font-size:1.75rem;color:var(--accent);text-transform:capitalize}
+.list-head .navs{display:flex;gap:8px}
+.list-head .navs button{border:1px solid var(--line);background:var(--bg);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.1rem}
+.lgroup{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;border-bottom:1px solid var(--line);padding:18px 0}
+@media (min-width:640px){.lgroup{grid-template-columns:120px minmax(0,1fr)}}
+.lgroup.past{opacity:.62}
+.ldate{display:grid;align-content:start;gap:0;text-decoration:none}
+.ldate b{font-size:2.25rem;font-weight:300;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.ldate span{font-size:.8125rem;color:var(--muted);text-transform:capitalize}
+.lrows{display:grid;gap:14px;min-width:0}
+.lrow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px}
+.lrow .t{font-weight:500;font-variant-numeric:tabular-nums;color:var(--accent)}
+.lrow .b{display:grid;gap:4px;justify-items:start;min-width:0}
+.lrow h3{font-size:1.25rem}
+.lrow h3 a{text-decoration:none}
+.lrow h3 a:hover{color:var(--accent)}
+.lrow p{margin:0;font-size:.875rem;color:var(--muted)}
+.list-ex{background:var(--tint);padding:14px 18px;margin-top:14px;display:grid;gap:8px}
+.list-ex a{color:var(--accent);text-decoration:none;font-weight:500}
+
+/* scheda evento */
+.detail{padding-block:20px 64px}
+.back{display:inline-flex;gap:8px;color:var(--accent);text-decoration:none;font-weight:500;font-size:.9375rem;margin-bottom:18px}
+.d-grid{display:grid;gap:32px}
+@media (min-width:900px){.d-grid{grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}}
+.d-main{min-width:0;display:grid;gap:18px;justify-items:start}
+.d-main .ph{width:100%;aspect-ratio:16/9}
+.credit{font-size:.75rem;color:var(--muted);margin-top:-10px}
+.d-main h1{font-size:clamp(2.2rem,5vw,3.2rem)}
+.d-main .who{font-size:1.1875rem;color:var(--muted);margin:0}
+.prose{max-width:66ch;display:grid;gap:14px}
+.prose p{margin:0;font-size:1.0625rem;line-height:1.65}
+.people{display:grid;gap:14px;width:100%}
+.person{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.person .av{width:56px;height:56px;border-radius:50%;background:var(--pill);color:var(--pill-fg);display:grid;place-items:center;font-weight:500}
+.person b{font-weight:500;display:block}
+.person span{color:var(--muted);font-size:.875rem}
+.person p{margin:4px 0 0;font-size:.9375rem}
+.d-side{border:1px solid var(--line);border-top:3px solid var(--accent);padding:20px;display:grid;gap:14px}
+@media (min-width:900px){.d-side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 108px)}}
+.d-side dl{margin:0;display:grid;gap:10px}
+.d-side dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:.9375rem}
+.d-side dt{color:var(--muted)}
+.d-side dd{margin:0}
+.cta{display:block;width:100%;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 18px;font-weight:500;cursor:pointer;font-size:1rem;text-align:center}
+.cta[disabled]{opacity:.5;cursor:not-allowed}
+.cta-note{font-size:.8125rem;color:var(--muted);margin:0}
+.rail{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;width:100%}
+.rail a{flex:0 0 220px;text-decoration:none;display:grid;gap:6px}
+.rail .ph{aspect-ratio:4/3}
+.rail b{font-weight:400;font-size:1.0625rem;line-height:1.25}
+.rail span{font-size:.8125rem;color:var(--muted)}
+
+/* note per lo sviluppo */
+.devnotes{background:var(--note);color:var(--note-fg);margin-block:0 48px;border-radius:2px}
+.devnotes summary{cursor:pointer;padding:14px 18px;font-weight:500}
+.devnotes .inner{padding:0 18px 18px;display:grid;gap:10px;font-size:.9375rem}
+.devnotes ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.devnotes code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em}
+
+.site-foot{background:#141014;color:#efe6ea}
+.site-foot .wrap{padding-block:32px;display:grid;gap:6px;font-size:.875rem}
+.site-foot b{letter-spacing:.2em;font-weight:500}
+
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="protobar"><div class="wrap"><b>Prototipo · Dinamica Studio</b><span>Eventi e immagini dalla newsletter di dicembre e dal sito attuale. La pagina si apre su dicembre 2026; il pulsante Oggi porta alla data reale.</span></div></div>
+
+<header class="site-head">
+  <div class="wrap">
+    <div class="head-top">
+      <a class="brand" href="#oggi">GALLERIA BORGHESE</a>
+      <nav class="head-tools" aria-label="Accessi rapidi">
+        <a class="tool" href="#oggi" aria-current="page">Calendario</a>
+        <a class="tool" href="#oggi">Membership</a>
+        <a class="tool" href="#oggi">Cerca</a>
+        <a class="tool" href="#oggi">IT · EN</a>
+        <a class="btn-tickets" href="#oggi">Biglietti</a>
+      </nav>
+    </div>
+    <nav class="mainnav" aria-label="Menu principale">
+      <ul>
+        <li><a href="#oggi">Visita</a></li>
+        <li><a href="#oggi" aria-current="page">Mostre ed eventi</a></li>
+        <li><a href="#oggi">Collezione e ricerca</a></li>
+        <li><a href="#oggi">Video e podcast</a></li>
+        <li><a href="#oggi">Il museo</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="app">
+  <div class="wrap" id="intro">
+    <div class="page-intro">
+      <div class="crumbs"><a href="#oggi">Home</a> / <a href="#oggi">Mostre ed eventi</a> / Calendario</div>
+      <h1>Calendario</h1>
+      <p class="counter" id="counter"></p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Vista">
+        <button type="button" id="v-cal" aria-pressed="true">Calendario</button>
+        <button type="button" id="v-list" aria-pressed="false">Elenco</button>
+      </div>
+      <button type="button" class="ghost" id="go-today">Oggi</button>
+    </div>
+    <div class="filters">
+      <span class="lbl" id="f-lbl">Filtra:</span>
+      <div class="chips" id="chips" role="group" aria-labelledby="f-lbl"></div>
+    </div>
+  </div>
+
+  <div class="wrap" id="view-cal">
+    <div class="layout">
+      <div class="cal-col">
+        <section class="cal" aria-label="Calendario del mese">
+          <div class="cal-head">
+            <button type="button" class="cal-nav" id="m-prev" aria-label="Mese precedente">‹</button>
+            <h2 id="m-title" aria-live="polite"></h2>
+            <button type="button" class="cal-nav" id="m-next" aria-label="Mese successivo">›</button>
+          </div>
+          <div class="grid" id="grid"></div>
+          <div class="legend" id="legend"></div>
+          <button type="button" class="cal-toggle" id="cal-toggle" aria-controls="grid"></button>
+        </section>
+        <div class="cal-after"><span id="m-sum" class="tnum"></span><a href="#" id="to-list">Vedi in elenco →</a></div>
+      </div>
+      <section class="daypanel" id="daypanel" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <div class="wrap listview" id="view-list" hidden></div>
+  <div class="wrap detail" id="view-detail" hidden></div>
+
+  <div class="wrap">
+    <details class="devnotes">
+      <summary>Note per lo sviluppo</summary>
+      <div class="inner">
+        <ul>
+          <li>Ogni giornata ha un indirizzo proprio, come nel benchmark: qui <code>#2026-12-09</code>, sul sito <code>/eventi/?data=2026-12-09</code>. La vista Elenco usa <code>/eventi/?vista=elenco&amp;mese=2026-12</code>, la scheda evento <code>/eventi/slug-evento/</code>.</li>
+          <li>Il contatore "A dicembre in Galleria: N eventi · N mostre" compare solo da 5 eventi in su nel mese; sotto la soglia resta una frase generica.</li>
+          <li>Mobile: il calendario si riduce a una striscia con la settimana del giorno scelto, fissa in alto mentre si scorre il programma. Le frecce spostano di una settimana; "Mostra tutto il mese" apre la griglia completa, e toccando un giorno torna alla striscia.</li>
+          <li>La giornata mostra tutto ciò che è attivo quel giorno: le mostre in corso in testa al programma, ogni giorno, poi gli eventi e lo stato di apertura del museo. Nella griglia le mostre non aggiungono pallini: compaiono come linee solo con l'interruttore "Mostre in corso".</li>
+          <li>Filtri a selezione multipla. Senza filtri si vedono tutti gli eventi. "Mostre in corso" non è una categoria ma un interruttore: aggiunge sotto la griglia le linee delle mostre, con legenda; se è l'unico filtro attivo, restano visibili solo le mostre.</li>
+          <li>Giorno senza eventi: si propone il primo evento successivo che rispetta i filtri, con un clic per arrivarci.</li>
+          <li>Campi della scheda: titolo, sottotitolo, categoria, data e orario di inizio e fine, luogo, relatori (nome, ruolo, bio), lingua, pubblico, modalità di ingresso, stato della prenotazione, link di prenotazione, mostra collegata, immagine con credito, testo esteso.</li>
+          <li>Categorie allineate alla proposta unica dei documenti (da confermare): Conferenze e talk, Giornate di studio e convegni, Presentazioni di libri, Visite speciali (LIS, tematiche, aperture straordinarie), Famiglie, Performance, proiezioni e progetti speciali, Membership.</li>
+          <li>Stato di apertura del giorno: calcolato da orari standard (chiuso il lunedì, 25 dicembre e 1 gennaio) più le aperture straordinarie inserite come Visite speciali. Orari dal sito attuale: martedì–domenica 9:00–19:00, ultimo ingresso 17:45. Prima domenica del mese gratuita.</li>
+          <li>Eventi ricorrenti (visite in famiglia ogni sabato e domenica) sono generati come singole date: nel CMS conviene un campo "ricorrenza" per non inserirli a mano.</li>
+          <li>Le visite guidate quotidiane non entrano nel calendario come eventi, per non coprire tutto il resto: compaiono come riga fissa "Ogni giorno in Galleria".</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</main>
+
+<footer class="site-foot"><div class="wrap"><b>GALLERIA BORGHESE</b><span>Piazzale Scipione Borghese 5, 00197 Roma</span></div></footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Dati di esempio ---------- */
+const CATS=[
+  {id:"conf",label:"Conferenze e talk",one:"Conferenza"},
+  {id:"studio",label:"Giornate di studio e convegni",one:"Giornata di studio"},
+  {id:"libri",label:"Presentazioni di libri",one:"Presentazione di libro"},
+  {id:"aperture",label:"Visite speciali",one:"Visita speciale"},
+  {id:"famiglie",label:"Famiglie",one:"Famiglie"},
+  {id:"proiez",label:"Performance, proiezioni e progetti speciali",one:"Proiezione"},
+  {id:"member",label:"Membership",one:"Evento membership"}
+];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+
+/* Fonti: newsletter di dicembre 2026 e sito galleriaborghese.cultura.gov.it (letto il 30/11/2026). */
+const SITE="https://galleriaborghese.cultura.gov.it/";
+const MOSTRE=[
+  {id:"tiziano",title:"Tiziano. Dialoghi tra sacro e profano",from:"2026-10-20",to:"2026-12-08",place:"Sala di Psiche",cur:"A cura di Maria Giovanna Sarti",text:"La mostra dossier mette a confronto l'Annunciazione di Tiziano della Cattedrale di Treviso con le opere del maestro veneto della collezione.",img:"img/tiziano.jpg",note:"Inclusa nel biglietto",url:SITE+"exhibition/tiziano-dialoghi-tra-sacro-e-profano/"},
+  {id:"soundshapes",title:"Soundshapes: All that is beautiful",from:"2026-11-10",to:"2027-01-10",place:"Piazzale antistante la Galleria",cur:"Installazione sonora di Helena Uambembe. A cura di Carolin Köchling e Julia Grosse",text:"Un viaggio sonoro in cui la natura incontra le passioni umane e la Galleria diventa uno spazio da attraversare e da ascoltare.",img:"img/soundshapes.jpg",note:"Dal martedì alla domenica, 9:00–19:00",url:SITE+"soundshapes-un-progetto-itinerante-tra-suono-e-spazio/"}
+];
+const FUORI=[
+  {id:"tesori",title:"Tesori nascosti della Galleria Borghese. Da Tiziano a Bernini",from:"2026-11-28",to:"2027-01-31",place:"Galleria Nazionale di Cosenza, Palazzo Arnone",cur:"A cura di Lucia Calzona, Maria Giovanna Sarti, Emanuela Settimi",text:"Oltre trenta opere, in gran parte dai depositi della Galleria, tra cui i due autoritratti di Bernini esposti insieme per la prima volta fuori dal museo.",img:"img/tesori.jpg",note:"Seconda tappa dopo Lecce",url:SITE+"arriva-a-cosenza-la-seconda-tappa-del-progetto-espositivo-itinerante-tesori-nascosti-della-galleria-borghese-da-tiziano-a-bernini/"}
+];
+const MOSTRA=Object.fromEntries(MOSTRE.concat(FUORI).map(m=>[m.id,m]));
+
+const EB="Gratuito, prenotazione obbligatoria su Eventbrite";
+const RAW=[
+ {id:"convegno-two-romes",date:"2026-10-26",start:"10:00",end:"13:00",cat:"studio",title:"The Two Romes in the (Early-)Modern Period",sub:"Convegno di studi: diversity, space and vision in cross-cultural perspective",place:"Galleria Borghese",entry:EB,book:"open",lang:"Inglese",aud:"Studiosi e pubblico",via:"Eventbrite",
+  people:[["Francesca Cappelletti","Modera"],["Paolo Girardelli","Relatore"],["Çiğdem Kafescioğlu","Relatrice"],["Alper Metin","Relatore"]],
+  url:SITE+"convegno-di-studi-the-two-romes-in-the-early-modern-period-diversity-space-and-vision-in-cross-cultural-perspective/"},
+ {id:"conferenza-caravaggio-pasolini",date:"2026-11-03",start:"18:00",end:"",cat:"conf",title:"Caravaggio e Pasolini. Narcisi e diaframmi",sub:"Conferenza con Francesca Cappelletti e Andrea Cortellessa",place:"Portico",entry:EB,book:"open",lang:"Italiano",aud:"Tutti",via:"Eventbrite",
+  people:[["Francesca Cappelletti","Relatrice"],["Andrea Cortellessa","Relatore"]],
+  url:SITE+"conferenza-caravaggio-e-pasolini-narcisi-e-diaframmi/"},
+ {id:"cinema-memoria",date:"2026-12-15",tbc:true,start:"20:00",end:"",cat:"member",title:"Al cinema con la Galleria Borghese: Memoria",sub:"Il film di Apichatpong Weerasethakul per i titolari della Membership Card",place:"Cinema a Roma (da confermare)",entry:"Riservato ai titolari della Membership Card",book:"open",lang:"",aud:"Membri",via:"Membership",img:"img/memoria.jpg",mostra:"soundshapes",
+  desc:["Questo mese la Galleria porta i suoi membri al cinema a vedere Memoria di Apichatpong Weerasethakul, un film sull'idea che la memoria non sia soltanto individuale ma custodita anche nei luoghi, nella natura e nella storia collettiva.","La data e la sala sono da confermare: nella newsletter di dicembre l'appuntamento è annunciato senza giorno."],
+  url:SITE+"membership/"}
+];
+/* Prima domenica del mese: ingresso gratuito */
+["2026-11-01","2026-12-06","2027-01-03"].forEach(d=>RAW.push({id:"domenica-al-museo-"+d,date:d,start:"09:00",end:"19:00",cat:"aperture",title:"Domenica al museo",sub:"Ingresso gratuito la prima domenica del mese",place:"Galleria Borghese",entry:"Gratuito con prenotazione: i biglietti escono alle 12:00 di dieci giorni prima",book:"open",lang:"",aud:"Tutti",via:"Musei Italiani",img:"img/villa.jpg",
+  desc:["La prima domenica di ogni mese l'ingresso alla Galleria è gratuito. Serve comunque il biglietto, sul portale Musei Italiani: le vendite aprono alle 12:00 di dieci giorni prima.","Ultimo ingresso alle 17:45."],url:SITE+"visita/info-biglietti/"}));
+/* Visite in famiglia: ogni sabato e domenica alle 16:30 */
+for(let d=new Date(2026,10,1);d<=new Date(2027,0,31);d.setDate(d.getDate()+1)){
+  if(d.getDay()!==0&&d.getDay()!==6)continue;
+  const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  RAW.push({id:"famiglie-"+k,date:k,start:"16:30",end:"17:50",cat:"famiglie",title:"Storie di marmo, luce e colore",sub:"Visita in famiglia per bambini dai 5 agli 11 anni",place:"Galleria Borghese",entry:"5 € a bambino e a adulto accompagnatore, oltre al biglietto",book:"open",lang:"Italiano",aud:"Famiglie con bambini dai 5 agli 11 anni",via:"Musei Italiani",img:"img/famiglie.jpg",
+    desc:["Un percorso per vivere il museo come un grande racconto da esplorare insieme, allenando l'immaginazione e la fantasia attraverso esercizi di osservazione, scoperte sensoriali e giochi performativi.","Durata circa 80 minuti. Posti disponibili fino a esaurimento."],
+    url:SITE+"le-visite-in-famiglia-storie-di-marmo-luce-e-colore-alla-galleria-borghese/"});
+}
+const TONES=["","t2","t3"];
+const EVENTS=RAW.map((e,i)=>Object.assign({mostra:"",tone:TONES[i%3]},e)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+const EV=Object.fromEntries(EVENTS.map(e=>[e.id,e]));
+const COUNTER_MIN=5; /* il contatore del mese compare solo da 5 eventi in su */
+const BOOK={open:"Prenotazioni aperte",last:"Ultimi posti",full:"Posti esauriti",free:"Senza prenotazione"};
+
+/* ---------- Date ---------- */
+const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const GIORNI=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return key(d)};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const longDate=s=>{const d=parse(s);return cap(GIORNI[d.getDay()])+" "+d.getDate()+" "+MESI[d.getMonth()]};
+const shortDate=s=>{const d=parse(s);return GIORNI[d.getDay()].slice(0,3)+" "+d.getDate()+" "+MESI[d.getMonth()].slice(0,3)};
+const rangeText=(a,b)=>{const x=parse(a),y=parse(b);return "Dal "+x.getDate()+" "+MESI[x.getMonth()]+(x.getFullYear()!==y.getFullYear()?" "+x.getFullYear():"")+" al "+y.getDate()+" "+MESI[y.getMonth()]+" "+y.getFullYear()};
+const TODAY=key(new Date());
+/* Il prototipo si apre su dicembre 2026: oggi se cade a dicembre, altrimenti il 1° dicembre */
+const START=TODAY.startsWith("2026-12")?TODAY:"2026-12-01";
+
+/* ---------- Stato ---------- */
+const MOB=matchMedia("(max-width:899px)");
+const S={collapsed:true,view:"cal",sel:START,ym:START.slice(0,7),cats:new Set(),mostre:false};
+try{const saved=JSON.parse(localStorage.getItem("gb-eventi-filtri")||"null");if(saved){S.cats=new Set(saved.cats||[]);S.mostre=!!saved.mostre}}catch(e){}
+const saveFilters=()=>{try{localStorage.setItem("gb-eventi-filtri",JSON.stringify({cats:[...S.cats],mostre:S.mostre}))}catch(e){}};
+
+const onlyMostre=()=>S.mostre&&S.cats.size===0;
+const passes=e=>!onlyMostre()&&(S.cats.size===0||S.cats.has(e.cat));
+const eventsOn=s=>EVENTS.filter(e=>e.date===s);
+const shownOn=s=>eventsOn(s).filter(passes);
+const mostreOn=s=>MOSTRE.filter(m=>m.from<=s&&s<=m.to);
+const mostreInMonth=ym=>{const a=ym+"-01",b=key(new Date(+ym.slice(0,4),+ym.slice(5,7),0));return MOSTRE.filter(m=>m.from<=b&&m.to>=a)};
+const phImg=(o,cls)=>o.img?`<img src="${o.img}" alt="" loading="lazy">`:"";
+const phCls=o=>(o.img?"has-img ":"")+(o.tone||"");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function dayStatus(s){
+  const d=parse(s),md=s.slice(5);
+  if(eventsOn(s).some(e=>/^domenica-al-museo/.test(e.id))) return {cls:"special",txt:"Ingresso gratuito · 9:00–19:00 · ultimo ingresso 17:45"};
+  if(md==="12-25"||md==="01-01") return {cls:"closed",txt:"Galleria chiusa"};
+  if(d.getDay()===1) return {cls:"closed",txt:"Galleria chiusa il lunedì"};
+  return {cls:"",txt:"Galleria aperta 9:00–19:00 · ultimo ingresso 17:45"};
+}
+
+/* ---------- Filtri ---------- */
+const chipsEl=document.getElementById("chips");
+function renderChips(){
+  const ym=S.ym;
+  const inMonth=c=>EVENTS.filter(e=>e.cat===c&&e.date.startsWith(ym)).length;
+  let h=`<button type="button" class="chip reset" data-reset aria-pressed="${S.cats.size===0&&!S.mostre}">Tutti</button>`;
+  h+=CATS.map(c=>`<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${S.cats.has(c.id)}">${c.label} <span class="n tnum">${inMonth(c.id)}</span></button>`).join("");
+  h+=`<span class="chip-sep" aria-hidden="true"></span><button type="button" class="chip mostre" data-mostre aria-pressed="${S.mostre}">Mostre in corso <span class="n tnum">${mostreInMonth(ym).length}</span></button>`;
+  chipsEl.innerHTML=h;
+}
+chipsEl.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-reset")){S.cats.clear();S.mostre=false}
+  else if(b.hasAttribute("data-mostre")){S.mostre=!S.mostre}
+  else{const c=b.dataset.cat;S.cats.has(c)?S.cats.delete(c):S.cats.add(c)}
+  saveFilters();render();
+});
+
+/* ---------- Calendario ---------- */
+const gridEl=document.getElementById("grid");
+function renderCal(){
+  const y=+S.ym.slice(0,4),m=+S.ym.slice(5,7)-1;
+  document.getElementById("m-title").textContent=MESI[m]+" "+y;
+  const first=new Date(y,m,1),off=(first.getDay()+6)%7;
+  const start=new Date(y,m,1-off);
+  const last=new Date(y,m+1,0);
+  const cells=Math.ceil((off+last.getDate())/7)*7;
+  const exs=S.mostre?mostreInMonth(S.ym):[];
+  const selIdx=Math.round((parse(S.sel)-start)/864e5);
+  const selWeek=selIdx>=0&&selIdx<cells?Math.floor(selIdx/7):0;
+  const col=MOB.matches&&S.collapsed;
+  document.querySelector(".cal").classList.toggle("collapsed",col);
+  document.querySelector(".cal-col").classList.toggle("collapsed",col);
+  document.getElementById("cal-toggle").innerHTML=S.collapsed?"Mostra tutto il mese ▾":"Mostra solo la settimana ▴";
+  document.getElementById("cal-toggle").setAttribute("aria-expanded",!S.collapsed);
+  document.getElementById("m-prev").setAttribute("aria-label",col?"Settimana precedente":"Mese precedente");
+  document.getElementById("m-next").setAttribute("aria-label",col?"Settimana successiva":"Mese successivo");
+  let h=["lun","mar","mer","gio","ven","sab","dom"].map(d=>`<div class="dow" aria-hidden="true">${d}</div>`).join("");
+  for(let i=0;i<cells;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d);
+    const evs=shownOn(k);
+    const dots=evs.slice(0,3).map(()=>"<i></i>").join("");
+    const bars=exs.map((x,j)=>{const on=x.from<=k&&k<=x.to;if(!on)return `<i class="none"></i>`;return `<i class="s${(MOSTRE.indexOf(x)%3)+1}${k===x.from?" start":""}${k===x.to?" end":""}"></i>`}).join("");
+    const label=longDate(k)+(evs.length?", "+evs.length+(evs.length===1?" evento":" eventi"):", nessun evento");
+    h+=`<button type="button" class="day${d.getMonth()!==m?" out":""}${Math.floor(i/7)!==selWeek?" ow":""}${k===TODAY?" today":""}" data-k="${k}" aria-pressed="${k===S.sel}" aria-label="${label}"${k===TODAY?' aria-current="date"':""} style="${exs.length?"padding-bottom:"+(6+exs.length*4)+"px":""}"><span class="num">${d.getDate()}</span><span class="dots">${dots}</span>${exs.length?`<span class="bars">${bars}</span>`:""}</button>`;
+  }
+  gridEl.innerHTML=h;
+  let lg=`<div><span class="k-dot"></span>giorni con eventi${S.cats.size?" (filtrati)":""}</div>`;
+  lg+=exs.map(x=>`<div><span class="k-bar s${(MOSTRE.indexOf(x)%3)+1}"></span>${esc(x.title)}</div>`).join("");
+  if(!S.mostre) lg+=`<div style="opacity:.8"><span class="k-bar s3"></span>attiva il filtro Mostre per vederle nel mese</div>`;
+  document.getElementById("legend").innerHTML=lg;
+  const n=EVENTS.filter(e=>e.date.startsWith(S.ym)&&passes(e)).length;
+  document.getElementById("m-sum").textContent=onlyMostre()?mostreInMonth(S.ym).length+" mostre nel mese":n+(n===1?" evento":" eventi")+" nel mese"+(S.cats.size?" con i filtri":"");
+  document.getElementById("to-list").href="#elenco-"+S.ym;
+}
+gridEl.addEventListener("click",ev=>{const b=ev.target.closest(".day");if(!b)return;const wasOpen=MOB.matches&&!S.collapsed;if(wasOpen)S.collapsed=true;go(b.dataset.k,!wasOpen);if(wasOpen)requestAnimationFrame(()=>{const h=document.getElementById("day-head");if(h)h.scrollIntoView({block:"start"})})});
+function shiftMonth(n){const y=+S.ym.slice(0,4),m=+S.ym.slice(5,7)-1+n;const d=new Date(y,m,1);return key(d).slice(0,7)}
+const weekMode=()=>MOB.matches&&S.collapsed;
+document.getElementById("m-prev").onclick=()=>{if(weekMode()){go(addDays(S.sel,-7))}else{S.ym=shiftMonth(-1);render()}};
+document.getElementById("m-next").onclick=()=>{if(weekMode()){go(addDays(S.sel,7))}else{S.ym=shiftMonth(1);render()}};
+document.getElementById("cal-toggle").onclick=()=>{S.collapsed=!S.collapsed;if(S.collapsed&&!S.sel.startsWith(S.ym)){go(S.ym+"-01");return}render()};
+MOB.addEventListener("change",()=>render());
+
+/* ---------- Giornata ---------- */
+function evCard(e){
+  return `<article class="ev">
+    <div class="ev-time">${e.start}<small>${e.end?"fino alle "+e.end:""}</small></div>
+    <div class="ev-body">
+      <span class="pills"><span class="pill">${CAT[e.cat].one}</span>${e.tbc?'<span class="pill tbc">Data da confermare</span>':""}</span>
+      <h3><a href="#evento-${e.id}">${esc(e.title)}</a></h3>
+      <p class="ev-sub">${esc(e.sub)}</p>
+      <ul class="meta"><li>${esc(e.place)}</li><li>${esc(e.entry)}</li></ul>
+      <span class="book ${e.book}">${BOOK[e.book]}</span>
+      <a class="more" href="#evento-${e.id}">Scheda evento →</a>
+    </div>
+    <a class="ph ${phCls(e)}" href="#evento-${e.id}" tabindex="-1" aria-hidden="true">${phImg(e)}</a>
+  </article>`;
+}
+function exCard(x,s){
+  return `<article class="ex"><div class="ph ${phCls(x)}" aria-hidden="true">${phImg(x)}</div><div class="ex-body">
+    <span class="pill">${x.from>s?"Prossimamente":FUORI.includes(x)?"Fuori sede":"Mostra in corso"}</span>
+    <h3>${esc(x.title)}</h3>
+    <p>${esc(x.cur)}</p>
+    <p class="dates tnum">${rangeText(x.from,x.to)} · ${esc(x.place)}</p>
+    <p>${esc(x.note)} · <a href="${x.url}" target="_blank" rel="noopener">Pagina della mostra ↗</a></p>
+  </div></article>`;
+}
+function exRow(x,s){
+  const tag=s===x.from?"Inaugura oggi":s===x.to?"Ultimo giorno":"Fino al "+parse(x.to).getDate()+" "+MESI[parse(x.to).getMonth()];
+  return `<article class="ev exrow">
+    <div class="ev-time">Tutto il giorno<small>9:00–19:00</small></div>
+    <div class="ev-body">
+      <span class="pills"><span class="pill pill-ex">Mostra in corso</span><span class="pill ${s===x.to?"tbc":"soft"}">${tag}</span></span>
+      <h3><a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
+      <ul class="meta"><li>${esc(x.place)}</li><li>${esc(x.note)}</li></ul>
+      <a class="more" href="${x.url}" target="_blank" rel="noopener">Pagina della mostra ↗</a>
+    </div>
+    <span class="ph ${phCls(x)}" aria-hidden="true">${phImg(x)}</span>
+  </article>`;
+}
+function nextAfter(s){return EVENTS.find(e=>e.date>s&&passes(e))}
+function renderDay(){
+  const s=S.sel,y=s.slice(0,4);
+  const all=eventsOn(s),evs=shownOn(s),st=dayStatus(s),exs=mostreOn(s);
+  let h=`<div class="day-head" id="day-head">
+    <h2>${longDate(s)}<span class="tnum">${y}${s===TODAY?" · oggi":""}</span></h2>
+    <div class="day-status"><span class="status ${st.cls}">${st.txt}</span>
+      <div class="daystep"><button type="button" data-step="-1" aria-label="Giorno precedente">‹</button><button type="button" data-step="1" aria-label="Giorno successivo">›</button></div></div>
+  </div>`;
+  const exRows=exs.map(x=>exRow(x,s)).join("");
+  const evBlock=()=>{
+    const cnt=[evs.length?evs.length+(evs.length===1?" evento":" eventi"):"",exs.length?exs.length+(exs.length===1?" mostra":" mostre"):""].filter(Boolean).join(" · ");
+    let b=`<div class="section-title"><span class="eyebrow">Programma del giorno</span><small class="tnum">${cnt}</small></div>`+exRows;
+    if(evs.length){b+=evs.map(evCard).join("")}
+    else{
+      const nx=nextAfter(s);
+      const msg=all.length?`Nessun evento con i filtri scelti in questa data (${all.length} in totale).`:(exs.length?"Nessun evento in programma in questa data, oltre alle mostre.":"Nessun evento in programma in questa data.");
+      b+=`<div class="empty"><p>${msg}</p>${nx?`<button type="button" class="next-btn" data-k="${nx.date}"><span>Prossimo evento${S.cats.size?" con i filtri":""}</span><b>${cap(shortDate(nx.date))} · ${esc(nx.title)} →</b></button>`:""}${all.length?`<button type="button" class="ghost" data-clear>Mostra tutti gli eventi</button>`:""}</div>`;
+    }
+    return b;
+  };
+  const exBlock=()=>`<div class="section-title"><span class="eyebrow">In corso in Galleria</span><small>${exs.length?exs.length+(exs.length===1?" mostra":" mostre"):""}</small></div>`+(exs.length?exs.map(x=>exCard(x,s)).join(""):`<div class="empty"><p>Nessuna mostra temporanea in corso. La collezione permanente è sempre visitabile.</p></div>`);
+  const fx=FUORI.filter(m=>m.from<=s&&s<=m.to);
+  const fuoriBlock=()=>fx.length?`<div class="section-title"><span class="eyebrow">La Galleria fuori sede</span><small>${fx.length} ${fx.length===1?"mostra":"mostre"}</small></div>`+fx.map(x=>exCard(x,s)).join(""):"";
+  const daily=()=>st.cls==="closed"||onlyMostre()?"":`<div class="section-title"><span class="eyebrow">Ogni giorno in Galleria</span><small>Visite guidate</small></div>
+    <div class="daily"><div><b>In italiano</b><span class="tnum">9:10 · 11:10 · 14:10 · 16:10</span></div><div><b>In inglese</b><span class="tnum">10:10 · 12:10 · 15:10 · 17:10</span></div><p>Circa 90 minuti, massimo 20 persone. 10 € a persona oltre al biglietto, sul portale Musei Italiani.</p></div>`;
+  h+=onlyMostre()?exBlock()+fuoriBlock():evBlock()+daily()+fuoriBlock();
+  h+=`<div class="share"><span>Link a questa giornata:</span><code id="share-url"></code><button type="button" class="ghost" id="copy">Copia link</button><span id="copied" role="status"></span></div>`;
+  const p=document.getElementById("daypanel");p.innerHTML=h;
+  document.getElementById("share-url").textContent="galleriaborghese.cultura.gov.it/eventi/?data="+s;
+}
+document.getElementById("daypanel").addEventListener("click",ev=>{
+  const step=ev.target.closest("[data-step]");if(step){go(addDays(S.sel,+step.dataset.step));return}
+  const nx=ev.target.closest(".next-btn");if(nx){go(nx.dataset.k,true);return}
+  if(ev.target.closest("[data-clear]")){S.cats.clear();S.mostre=false;saveFilters();render();return}
+  if(ev.target.closest("#copy")){
+    const t=document.getElementById("share-url").textContent,out=document.getElementById("copied");
+    const fallback=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("share-url"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);out.textContent="Testo selezionato: copialo con Ctrl+C"};
+    try{navigator.clipboard.writeText("https://"+t).then(()=>{out.textContent="Link copiato"},fallback)}catch(e){fallback()}
+  }
+});
+
+/* ---------- Elenco ---------- */
+function renderList(){
+  const ym=S.ym,y=+ym.slice(0,4),m=+ym.slice(5,7)-1;
+  const evs=EVENTS.filter(e=>e.date.startsWith(ym)&&passes(e));
+  let h=`<div class="list-head"><h2>${MESI[m]} ${y}</h2><div class="navs"><button type="button" data-mm="-1" aria-label="Mese precedente">‹</button><button type="button" data-mm="1" aria-label="Mese successivo">›</button></div></div>`;
+  if(S.mostre){const xs=mostreInMonth(ym).concat(FUORI.filter(m=>m.from<=ym+"-31"&&m.to>=ym+"-01"));h+=`<div class="list-ex"><span class="eyebrow">Mostre nel mese</span>${xs.length?xs.map(x=>`<div><b style="font-weight:500">${esc(x.title)}</b><br><span class="tnum" style="color:var(--muted);font-size:.875rem">${rangeText(x.from,x.to)}</span></div>`).join(""):"<div>Nessuna mostra in corso.</div>"}</div>`}
+  if(!evs.length&&!onlyMostre()) h+=`<div class="empty"><p>Nessun evento in questo mese${S.cats.size?" con i filtri scelti":""}.</p></div>`;
+  const days=[...new Set(evs.map(e=>e.date))];
+  h+=days.map(d=>{const dd=parse(d);return `<div class="lgroup${d<TODAY?" past":""}">
+    <a class="ldate" href="#${d}"><b>${dd.getDate()}</b><span>${GIORNI[dd.getDay()]}${d===TODAY?" · oggi":""}</span></a>
+    <div class="lrows">${evs.filter(e=>e.date===d).map(e=>`<div class="lrow"><span class="t">${e.start}</span><div class="b"><span class="pill">${CAT[e.cat].one}</span><h3><a href="#evento-${e.id}">${esc(e.title)}</a></h3><p>${e.tbc?"Data da confermare · ":""}${esc(e.place)} · ${esc(e.entry)}</p><span class="book ${e.book}">${d<TODAY?"Concluso":BOOK[e.book]}</span></div></div>`).join("")}${mostreOn(d).length?`<p class="lex"><b>In corso in Galleria:</b> ${mostreOn(d).map(x=>esc(x.title)).join(" · ")}</p>`:""}</div>
+  </div>`}).join("");
+  document.getElementById("view-list").innerHTML=h;
+}
+document.getElementById("view-list").addEventListener("click",ev=>{const b=ev.target.closest("[data-mm]");if(b){location.hash="elenco-"+shiftMonth(+b.dataset.mm)}});
+
+/* ---------- Scheda evento ---------- */
+function renderDetail(e){
+  const x=e.mostra?MOSTRA[e.mostra]:null,past=e.date<TODAY;
+  const seen=new Set([e.title]);const others=EVENTS.filter(o=>o.date>=(past?e.date:TODAY)&&!seen.has(o.title)&&seen.add(o.title)).slice(0,6);
+  const btn=past?"Evento concluso":e.book==="full"?"Posti esauriti":e.book==="free"?"Ingresso senza prenotazione":e.via==="Membership"?"Diventa membro":e.via==="Musei Italiani"?"Acquista su Musei Italiani":"Prenota su Eventbrite";
+  const ini=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("");
+  const people=e.people?`<div class="section-title" style="width:100%"><span class="eyebrow">Interventi</span></div>
+    <div class="people">${e.people.map(p=>`<div class="person"><div class="av" aria-hidden="true">${ini(p[0])}</div><div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div></div>`).join("")}</div>`:"";
+  const desc=e.desc||[e.sub+".","Il testo esteso dell'evento, i profili dei relatori e il programma completo sono sulla pagina del sito attuale."];
+  document.getElementById("view-detail").innerHTML=`
+    <a class="back" href="#${e.date}">← ${longDate(e.date)}: torna al calendario</a>
+    <div class="d-grid">
+      <div class="d-main">
+        <div class="ph ${phCls(e)}" role="img" aria-label="Immagine dell'evento">${phImg(e)}</div>
+        <p class="credit">${e.img?"Immagine dalla newsletter di dicembre · credito da indicare":"Immagine da inserire"}</p>
+        <span class="pills"><span class="pill">${CAT[e.cat].one}</span>${e.tbc?'<span class="pill tbc">Data da confermare</span>':""}</span>
+        <h1>${esc(e.title)}</h1>
+        <p class="who">${esc(e.sub)}</p>
+        <div class="prose">
+          ${desc.map(t=>`<p>${esc(t)}</p>`).join("")}
+          ${e.url?`<p><a class="more" href="${e.url}" target="_blank" rel="noopener">Pagina sul sito attuale ↗</a></p>`:""}
+        </div>
+        ${people}
+        ${x?`<div class="section-title" style="width:100%"><span class="eyebrow">Mostra collegata</span></div>${exCard(x,e.date).replace('class="ex"','class="ex" style="width:100%"')}`:""}
+        <div class="section-title" style="width:100%"><span class="eyebrow">Altri eventi</span><a class="more" href="#elenco-${e.date.slice(0,7)}">Tutto il mese →</a></div>
+        <div class="rail">${others.map(o=>`<a href="#evento-${o.id}"><div class="ph ${phCls(o)}">${phImg(o)}</div><span class="tnum">${cap(shortDate(o.date))} · ${o.start}</span><b>${esc(o.title)}</b><span>${CAT[o.cat].one}</span></a>`).join("")}</div>
+      </div>
+      <aside class="d-side" aria-label="Informazioni pratiche">
+        <dl>
+          <div><dt>Data</dt><dd>${longDate(e.date)} ${e.date.slice(0,4)}${e.tbc?" (da confermare)":""}</dd></div>
+          <div><dt>Orario</dt><dd class="tnum">${e.start}${e.end?"–"+e.end:""}</dd></div>
+          <div><dt>Luogo</dt><dd>${esc(e.place)}</dd></div>
+          ${e.lang?`<div><dt>Lingua</dt><dd>${esc(e.lang)}</dd></div>`:""}
+          <div><dt>Ingresso</dt><dd>${esc(e.entry)}</dd></div>
+          <div><dt>Pubblico</dt><dd>${esc(e.aud)}</dd></div>
+          <div><dt>Posti</dt><dd><span class="book ${past?"free":e.book}">${past?"Concluso":BOOK[e.book]}</span></dd></div>
+        </dl>
+        <button type="button" class="cta" id="cta" ${past||e.book==="full"||e.book==="free"?"disabled":""}>${btn}</button>
+        <p class="cta-note" id="cta-note">${e.via==="Membership"?"Riservato ai titolari della Membership Card.":"La prenotazione si apre su "+e.via+"."}</p>
+      </aside>
+    </div>`;
+  const c=document.getElementById("cta");
+  if(c&&!c.disabled)c.onclick=()=>{document.getElementById("cta-note").textContent="Nel sito questo pulsante apre la pagina di prenotazione dell'evento."};
+}
+
+/* ---------- Instradamento ---------- */
+const V={cal:document.getElementById("view-cal"),list:document.getElementById("view-list"),detail:document.getElementById("view-detail"),intro:document.getElementById("intro")};
+function go(k,scroll){
+  if(location.hash==="#"+k){S.sel=k;S.ym=k.slice(0,7);render()}else location.hash=k;
+  if(scroll&&MOB.matches&&!S.collapsed){
+    requestAnimationFrame(()=>{const h=document.getElementById("day-head");if(h&&h.getBoundingClientRect().top>innerHeight*.6)h.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+  }
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  let m;
+  if((m=h.match(/^(\d{4}-\d{2}-\d{2})$/))&&!isNaN(parse(m[1]))){S.view="cal";S.sel=m[1];S.ym=m[1].slice(0,7)}
+  else if((m=h.match(/^elenco-(\d{4}-\d{2})$/))){S.view="list";S.ym=m[1]}
+  else if((m=h.match(/^evento-([a-z0-9-]+)$/))&&EV[m[1]]){S.view="event";S.ev=m[1]}
+  else {S.view="cal";S.sel=START;S.ym=START.slice(0,7)}
+  render();
+  if(S.view==="event"||S.view==="list")scrollTo(0,0);
+}
+function render(){
+  const ev=S.view==="event";
+  V.intro.hidden=ev;V.detail.hidden=!ev;V.cal.hidden=S.view!=="cal";V.list.hidden=S.view!=="list";
+  document.getElementById("v-cal").setAttribute("aria-pressed",S.view==="cal");
+  document.getElementById("v-list").setAttribute("aria-pressed",S.view==="list");
+  if(ev){renderDetail(EV[S.ev]);return}
+  const y=+S.ym.slice(0,4),m=+S.ym.slice(5,7)-1;
+  const n=EVENTS.filter(e=>e.date.startsWith(S.ym)).length,nx=mostreInMonth(S.ym).length;
+  const mese=MESI[m]+(y!==new Date().getFullYear()?" "+y:"");
+  document.getElementById("counter").innerHTML=n>=COUNTER_MIN?`A ${mese} in Galleria: <b>${n} eventi</b> · <b>${nx} ${nx===1?"mostra":"mostre"}</b>`:`Conferenze, giornate di studio, visite speciali e attività per famiglie. Scegli un giorno per vedere il programma.`;
+  renderChips();
+  if(S.view==="cal"){renderCal();renderDay()}else renderList();
+}
+document.getElementById("v-cal").onclick=()=>{location.hash=S.sel.startsWith(S.ym)?S.sel:(S.ym===TODAY.slice(0,7)?TODAY:S.ym+"-01")};
+document.getElementById("v-list").onclick=()=>{location.hash="elenco-"+S.ym};
+document.getElementById("go-today").onclick=()=>{S.view==="list"?location.hash="elenco-"+TODAY.slice(0,7):go(TODAY)};
+document.querySelectorAll('a[href="#oggi"]').forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();go(TODAY)}));
+addEventListener("hashchange",route);
+route();
+})();
+</script>
+
+</body>
+</html>
